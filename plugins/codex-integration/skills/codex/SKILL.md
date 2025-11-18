@@ -83,7 +83,7 @@ def parse_task_intent(task_description: str) -> dict:
     is_complex = any(kw in task_description.lower() for kw in complex_keywords)
 
     # Model selection
-    model = "gpt-5-codex" if (is_complex or requires_write) else "gpt-5"
+    model = "gpt-5.1-codex" if (is_complex or requires_write) else "gpt-5.1"
 
     # Reasoning effort
     reasoning = "high" if is_complex else ("medium" if requires_write else "low")
@@ -106,7 +106,7 @@ def parse_task_intent(task_description: str) -> dict:
 
 **Prompt User for Confirmation**:
 Ask the user via `AskUserQuestion` to confirm or override:
-1. **Model**: `gpt-5-codex` (better for complex reasoning) vs `gpt-5` (faster)
+1. **Model**: `gpt-5.1-codex` (better for complex reasoning) vs `gpt-5.1` (faster)
 2. **Reasoning Effort**: `high` (expensive, best for complex tasks) vs `medium` vs `low`
 
 **Important**: Use a single prompt with two questions, not separate prompts.
@@ -138,7 +138,7 @@ codex exec [OPTIONS] [PROMPT]
 ```
 
 **Standard Flags**:
-- `-m, --model <MODEL>`: Model to use (`gpt-5`, `gpt-5-codex`, `o3`, etc.)
+- `-m, --model <MODEL>`: Model to use (`gpt-5.1`, `gpt-5.1-codex`, `o3`, etc.)
 - `-c, --config <key=value>`: Override config values (e.g., `model_reasoning_effort="high"`)
 - `-s, --sandbox <MODE>`: Sandbox mode (`read-only`, `workspace-write`, `danger-full-access`)
 - `-C, --cd <DIR>`: Working directory (if not current)
@@ -150,7 +150,7 @@ codex exec [OPTIONS] [PROMPT]
 ```bash
 # Analysis task
 codex exec \
-  -m gpt-5-codex \
+  -m gpt-5.1-codex \
   -c model_reasoning_effort="medium" \
   --sandbox read-only \
   --skip-git-repo-check \
@@ -159,7 +159,7 @@ codex exec \
 
 # Refactoring task with auto-apply
 codex exec \
-  -m gpt-5-codex \
+  -m gpt-5.1-codex \
   -c model_reasoning_effort="high" \
   --full-auto \
   --skip-git-repo-check \
@@ -168,7 +168,7 @@ codex exec \
 
 # From specific directory
 codex exec \
-  -m gpt-5 \
+  -m gpt-5.1 \
   --sandbox workspace-write \
   -C /path/to/project \
   "Generate unit tests for the API handler" \
@@ -518,8 +518,8 @@ def classify_and_handle_error(exit_code: int, stderr: str, session_id: str) -> d
         return {
             "status": "model_unavailable",
             "action": "retry_with_fallback",
-            "fallback_model": "gpt-5",
-            "guidance": "Selected model unavailable, trying gpt-5 instead"
+            "fallback_model": "gpt-5.1",
+            "guidance": "Selected model unavailable, trying gpt-5.1 instead"
         }
 
     elif "Authentication failed" in stderr or "Invalid credentials" in stderr:
@@ -661,7 +661,7 @@ User Sees Formatted Results + Resume Capability
 
 1. **Command Construction**:
    - Maps user intent to optimal Codex CLI arguments
-   - Handles model selection (`gpt-5` vs `gpt-5-codex`)
+   - Handles model selection (`gpt-5.1` vs `gpt-5.1-codex`)
    - Manages reasoning effort levels (`low`, `medium`, `high`)
    - Selects appropriate sandbox mode (`read-only`, `workspace-write`, `danger-full-access`)
    - Automatically adds necessary flags (`--skip-git-repo-check`, output suppression)
@@ -722,12 +722,12 @@ This skill's workflow extensively references and respects `~/.codex/config.toml`
 
 [model]
 # Used in Step 2 (Intent parsing) and Step 3 (Command construction)
-default = "gpt-5-codex"              # Default model if not specified
-# Available: gpt-5, gpt-5-codex, o3 (model availability varies)
+default = "gpt-5.1-codex"              # Default model if not specified
+# Available: gpt-5.1, gpt-5.1-codex, o3 (model availability varies)
 
 [reasoning]
 # Used in Step 3 (Command construction) - maps to --config model_reasoning_effort
-effort = "medium"                     # Default reasoning level
+effort = "high"                      # Default reasoning level
 # Levels: low (faster), medium (balanced), high (thorough, expensive)
 
 [sandbox]
@@ -761,12 +761,12 @@ json_output = false                   # Use JSON Lines output format
 ```bash
 # Override via -c flag (Step 3: Command Construction)
 codex exec \
-  -c model="gpt-5-codex" \
+  -c model="gpt-5.1-codex" \
   -c model_reasoning_effort="high" \
   "Your task"
 
 # Override via -m flag
-codex exec -m gpt-5 "Your task"
+codex exec -m gpt-5.1 "Your task"
 
 # Override via -s flag
 codex exec --sandbox danger-full-access "Your task"
@@ -778,8 +778,8 @@ codex exec --sandbox danger-full-access "Your task"
 - **`high`**: Extended reasoning, more thorough but slower (for complex problems)
 
 **Model Selection Guidance** (used in Step 2):
-- **`gpt-5`**: Faster, suitable for straightforward tasks
-- **`gpt-5-codex`**: Better at complex reasoning, refactoring, architecture decisions
+- **`gpt-5.1`**: Faster, suitable for straightforward tasks
+- **`gpt-5.1-codex`**: Better at complex reasoning, refactoring, architecture decisions
 - **`o3`**: Most capable but may have availability restrictions
 
 **Sandbox Modes** (used in Steps 2, 3):
@@ -802,7 +802,7 @@ codex exec --sandbox danger-full-access "Your task"
 **For Code Analysis (conservative)**:
 ```toml
 [model]
-default = "gpt-5-codex"
+default = "gpt-5.1-codex"
 
 [reasoning]
 effort = "medium"
@@ -815,7 +815,7 @@ approval_policy = "untrusted"
 **For Code Refactoring (moderate)**:
 ```toml
 [model]
-default = "gpt-5-codex"
+default = "gpt-5.1-codex"
 
 [reasoning]
 effort = "high"
@@ -828,7 +828,7 @@ approval_policy = "on-failure"
 **For Complex Automation (powerful)**:
 ```toml
 [model]
-default = "gpt-5-codex"
+default = "gpt-5.1-codex"
 
 [reasoning]
 effort = "high"
@@ -850,7 +850,7 @@ cat ~/.codex/config.toml
 codex config init
 
 # Override for single command
-codex exec -c model="gpt-5" "Your task"
+codex exec -c model="gpt-5.1" "Your task"
 ```
 
 **Configuration Interaction with 7-Step Workflow**:
@@ -946,7 +946,7 @@ A Codex session represents:
   "session_id": "sess_abc123",
   "created_at": "2025-11-09T14:23:45Z",
   "status": "paused",  // or "completed", "in_progress", "failed"
-  "model": "gpt-5-codex",
+  "model": "gpt-5.1-codex",
   "reasoning_effort": "high",
   "sandbox_mode": "workspace-write",
   "initial_task": "Refactor authentication module",
@@ -1006,7 +1006,7 @@ echo "Add logging to all functions" | \
 
 # Important: NO configuration flags when resuming
 # ❌ WRONG:
-echo "prompt" | codex exec -m gpt-5 resume --last  # Error!
+echo "prompt" | codex exec -m gpt-5.1 resume --last  # Error!
 
 # ✓ CORRECT:
 echo "prompt" | codex exec resume --last  # Inherits model from original
@@ -1161,7 +1161,7 @@ def select_sandbox_mode(task_description: str) -> str:
 ```bash
 codex exec \
   --sandbox read-only \
-  -m gpt-5-codex \
+  -m gpt-5.1-codex \
   "Analyze this codebase and identify refactoring opportunities"
 ```
 
@@ -1203,7 +1203,7 @@ codex exec \
 ```bash
 codex exec \
   --sandbox workspace-write \
-  -m gpt-5-codex \
+  -m gpt-5.1-codex \
   --full-auto \
   "Refactor the authentication module for better error handling"
 ```
@@ -1252,7 +1252,7 @@ codex exec \
 codex exec \
   --sandbox danger-full-access \
   --ask-for-approval on-failure \
-  -m gpt-5-codex \
+  -m gpt-5.1-codex \
   "Install dependencies and set up the development environment"
 ```
 
@@ -1334,7 +1334,7 @@ Separate concerns into distinct sessions for clarity and safety.
 
 ```bash
 # Step 1: Analyze (read-only)
-SESSION1=$(codex exec -m gpt-5-codex --sandbox read-only \
+SESSION1=$(codex exec -m gpt-5.1-codex --sandbox read-only \
   "Analyze this authentication module and identify refactoring opportunities" \
   2>/dev/null | grep -oP 'sess_\w+')
 
@@ -1351,7 +1351,7 @@ echo "Review changes and press Enter to validate..."
 read
 
 # Step 3: Validate (read-only, review refactored code)
-codex exec -m gpt-5 --sandbox read-only \
+codex exec -m gpt-5.1 --sandbox read-only \
   "Review the refactored authentication module for correctness and best practices" \
   2>/dev/null
 ```
@@ -1366,7 +1366,7 @@ def iterative_refinement_workflow(task_description: str):
 
     # Initial execution
     print(f"Starting: {task_description}")
-    result = execute_codex_task(f"codex exec -m gpt-5-codex {task_description}")
+    result = execute_codex_task(f"codex exec -m gpt-5.1-codex {task_description}")
     session_id = result["session_id"]
 
     iteration = 1
@@ -1400,19 +1400,19 @@ Execute multiple analysis tasks concurrently for comprehensive understanding.
 echo "Starting parallel code analysis..."
 
 # Task 1: Security analysis (background)
-codex exec -m gpt-5-codex --sandbox read-only \
+codex exec -m gpt-5.1-codex --sandbox read-only \
   "Identify security vulnerabilities and suggest fixes" \
   2>/dev/null > /tmp/security_analysis.txt &
 SECURITY_PID=$!
 
 # Task 2: Performance analysis (background)
-codex exec -m gpt-5-codex --sandbox read-only \
+codex exec -m gpt-5.1-codex --sandbox read-only \
   "Identify performance bottlenecks and optimization opportunities" \
   2>/dev/null > /tmp/performance_analysis.txt &
 PERF_PID=$!
 
 # Task 3: Code quality analysis (background)
-codex exec -m gpt-5-codex --sandbox read-only \
+codex exec -m gpt-5.1-codex --sandbox read-only \
   "Assess code quality and identify refactoring opportunities" \
   2>/dev/null > /tmp/quality_analysis.txt &
 QUALITY_PID=$!
@@ -1444,7 +1444,7 @@ For complex architectural changes, use maximum reasoning capability.
 ```bash
 # Complex refactoring with high reasoning effort
 codex exec \
-  -m gpt-5-codex \
+  -m gpt-5.1-codex \
   -c model_reasoning_effort="high" \
   --sandbox workspace-write \
   --full-auto \
@@ -1511,7 +1511,7 @@ def comprehensive_code_improvement():
         else:
             print(f"\n{task['name']}: Starting new session")
             result = execute_codex_task(
-                f"codex exec -m gpt-5-codex -c model_reasoning_effort={task['reasoning']} "
+                f"codex exec -m gpt-5.1-codex -c model_reasoning_effort={task['reasoning']} "
                 f"--sandbox {task['sandbox']} {task['description']}"
             )
 
@@ -1527,18 +1527,18 @@ Branch workflow based on analysis results.
 
 ```bash
 # Analyze codebase
-ANALYSIS=$(codex exec -m gpt-5-codex --sandbox read-only \
+ANALYSIS=$(codex exec -m gpt-5.1-codex --sandbox read-only \
   "Analyze code and determine if full refactoring or incremental fixes needed" \
   2>/dev/null)
 
 if echo "$ANALYSIS" | grep -q "full refactoring recommended"; then
     echo "Full refactoring needed..."
-    codex exec -m gpt-5-codex --full-auto \
+    codex exec -m gpt-5.1-codex --full-auto \
       "Perform comprehensive refactoring of entire module" \
       2>/dev/null
 else
     echo "Incremental fixes sufficient..."
-    codex exec -m gpt-5-codex --full-auto \
+    codex exec -m gpt-5.1-codex --full-auto \
       "Apply targeted fixes and improvements" \
       2>/dev/null
 fi
@@ -1657,7 +1657,7 @@ print(f"Reasoning effort: {reasoning_effort}")
 **Diagnosis**:
 ```bash
 # Dry-run mode (if available)
-codex exec --dry-run -m gpt-5 "Your task"
+codex exec --dry-run -m gpt-5.1 "Your task"
 
 # Inspect constructed command
 echo "Constructed command:"
@@ -1799,7 +1799,7 @@ du -sh ~/.codex/sessions/
 **Diagnosis**:
 ```bash
 # Check raw output
-codex exec -m gpt-5 "Simple task" 2>&1 | tee raw_output.txt
+codex exec -m gpt-5.1 "Simple task" 2>&1 | tee raw_output.txt
 
 # Check output format
 file raw_output.txt
@@ -1866,7 +1866,7 @@ except Exception as e:
 | Resource limit | Memory/CPU exhausted | Reduce scope; close other apps |
 | Permanent failure | Consistent error | Check prerequisites; update Codex; file issue |
 | Sandbox restriction | Permission denied | Escalate sandbox mode; ask for approval |
-| Model unavailable | Selected model not accessible | Fallback to alternate model (gpt-5) |
+| Model unavailable | Selected model not accessible | Fallback to alternate model (gpt-5.1) |
 | Rate limit | API throttling | Wait and retry; implement backoff |
 
 **Error Handling Implementation**:
@@ -1965,16 +1965,16 @@ cat ~/.codex/debug.log | grep ERROR
 
 | Task Intent | Recommended Command | Sandbox | Model | Reasoning |
 |---|---|---|---|---|
-| **Code Analysis** | `"Analyze codebase for improvements"` | `read-only` | `gpt-5-codex` | `medium` |
-| **Refactoring** | `"Refactor module X for clarity"` | `workspace-write` | `gpt-5-codex` | `high` |
-| **Documentation** | `"Add docstrings to all functions"` | `workspace-write` | `gpt-5` | `low` |
-| **Bug Fixing** | `"Fix bug in function Y"` | `workspace-write` | `gpt-5-codex` | `high` |
-| **Test Generation** | `"Generate unit tests for module Z"` | `workspace-write` | `gpt-5-codex` | `medium` |
-| **Security Audit** | `"Identify security vulnerabilities"` | `read-only` | `gpt-5-codex` | `high` |
-| **Performance Optimization** | `"Optimize performance bottlenecks"` | `workspace-write` | `gpt-5-codex` | `high` |
-| **Code Review** | `"Review PR changes for quality"` | `read-only` | `gpt-5` | `medium` |
-| **Dependency Update** | `"Update dependencies safely"` | `danger-full-access` | `gpt-5-codex` | `high` |
-| **API Documentation** | `"Document all API endpoints"` | `workspace-write` | `gpt-5` | `low` |
+| **Code Analysis** | `"Analyze codebase for improvements"` | `read-only` | `gpt-5.1-codex` | `medium` |
+| **Refactoring** | `"Refactor module X for clarity"` | `workspace-write` | `gpt-5.1-codex` | `high` |
+| **Documentation** | `"Add docstrings to all functions"` | `workspace-write` | `gpt-5.1` | `low` |
+| **Bug Fixing** | `"Fix bug in function Y"` | `workspace-write` | `gpt-5.1-codex` | `high` |
+| **Test Generation** | `"Generate unit tests for module Z"` | `workspace-write` | `gpt-5.1-codex` | `medium` |
+| **Security Audit** | `"Identify security vulnerabilities"` | `read-only` | `gpt-5.1-codex` | `high` |
+| **Performance Optimization** | `"Optimize performance bottlenecks"` | `workspace-write` | `gpt-5.1-codex` | `high` |
+| **Code Review** | `"Review PR changes for quality"` | `read-only` | `gpt-5.1` | `medium` |
+| **Dependency Update** | `"Update dependencies safely"` | `danger-full-access` | `gpt-5.1-codex` | `high` |
+| **API Documentation** | `"Document all API endpoints"` | `workspace-write` | `gpt-5.1` | `low` |
 | **Resume Session** | `echo "prompt" \| codex exec resume --last` | (inherited) | (inherited) | (inherited) |
 
 ### SKILL.md Workflow → Codex CLI Mapping
@@ -1995,11 +1995,11 @@ cat ~/.codex/debug.log | grep ERROR
 # Essential ~/.codex/config.toml settings
 
 [model]
-default = "gpt-5-codex"              # Default model
-# Options: gpt-5, gpt-5-codex, o3, etc.
+default = "gpt-5.1-codex"              # Default model
+# Options: gpt-5.1, gpt-5.1-codex, o3, etc.
 
 [reasoning]
-effort = "medium"                     # Default reasoning
+effort = "high"                      # Default reasoning
 # Options: low, medium, high
 
 [sandbox]
@@ -2021,21 +2021,21 @@ timeout_seconds = 300                 # Execution timeout
 
 **Read-Only Analysis**:
 ```bash
-codex exec -m gpt-5-codex -c model_reasoning_effort="medium" \
+codex exec -m gpt-5.1-codex -c model_reasoning_effort="medium" \
   --sandbox read-only --skip-git-repo-check \
   "Your task" 2>/dev/null
 ```
 
 **Workspace-Write Editing**:
 ```bash
-codex exec -m gpt-5-codex -c model_reasoning_effort="high" \
+codex exec -m gpt-5.1-codex -c model_reasoning_effort="high" \
   --sandbox workspace-write --full-auto --skip-git-repo-check \
   "Your task" 2>/dev/null
 ```
 
 **Full-Access Automation**:
 ```bash
-codex exec -m gpt-5-codex -c model_reasoning_effort="high" \
+codex exec -m gpt-5.1-codex -c model_reasoning_effort="high" \
   --sandbox danger-full-access --full-auto --skip-git-repo-check \
   "Your task" 2>/dev/null
 ```
