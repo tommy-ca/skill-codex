@@ -61,7 +61,7 @@ The plugin provides a streamlined workflow for AI-powered code analysis:
 ### 1\. Model & Configuration Selection
 
 When you request Codex analysis, Claude automatically:
-- Asks which model to use (`gpt-5` or `gpt-5-codex`)
+- Asks which model to use (`gpt-5.1` or `gpt-5.1-codex`)
 - Determines appropriate reasoning effort (`low`, `medium`, or `high`)
 - Selects the right sandbox mode for your task
 
@@ -125,8 +125,8 @@ Continue the codex analysis from before
 ## Configuration Options
 
 ### Models
-- **gpt-5**: General purpose model, good for most tasks
-- **gpt-5-codex**: Specialized for code-related tasks
+- **gpt-5.1**: General purpose model, good for most tasks
+- **gpt-5.1-codex**: Specialized for code-related tasks
 
 ### Reasoning Effort
 - **low**: Quick analysis, faster execution
@@ -222,7 +222,7 @@ Start with natural language requests:
 Specify preferences explicitly:
 - "Use codex with high reasoning effort to analyze..."
 - "Run codex in read-only mode for..."
-- "Use gpt-5-codex model for this analysis"
+- "Use gpt-5.1-codex model for this analysis"
 
 ### Session Management
 - Resume with: "Continue the codex analysis"

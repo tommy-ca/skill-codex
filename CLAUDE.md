@@ -12,7 +12,7 @@ Enables Claude Code to invoke the Codex CLI (`codex exec` and session resumes) f
 **Key Features:**
 - Automated code analysis and refactoring
 - Session resume capabilities
-- Multiple model support (gpt-5, gpt-5-codex)
+- Multiple model support (gpt-5.1, gpt-5.1-codex)
 - Configurable reasoning effort levels
 - Sandbox mode selection for different task types
 
@@ -63,7 +63,7 @@ The plugin supports various sandbox modes:
 - `workspace-write`: For applying local edits
 - `danger-full-access`: For tasks requiring network or broad access
 
-Model options: `gpt-5`, `gpt-5-codex`
+Model options: `gpt-5.1`, `gpt-5.1-codex`
 Reasoning effort: `low`, `medium`, `high`
 
 🔧 **For detailed configuration options and best practices**, see [SKILL.md - Configuration Management](./plugins/codex-integration/skills/codex/SKILL.md#configuration-management)
